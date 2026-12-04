@@ -1,0 +1,1 @@
+# React + Vite frontend image

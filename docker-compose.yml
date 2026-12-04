@@ -1,0 +1,4 @@
+# Services: nifi, kafka, minio, mongo, redis, spark, backend, frontend
+#   mongo: single-node replica set (--replSet rs0 + healthcheck rs.initiate)
+#   nifi:  mounts ./data/raw (reads MovieLens CSVs)
+services: {}

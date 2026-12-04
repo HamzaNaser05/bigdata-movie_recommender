@@ -1,0 +1,11 @@
+{
+  "name": "movie-recommender-backend",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "echo \"no tests yet\" && exit 0",
+    "lint": "eslint src"
+  }
+}

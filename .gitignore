@@ -1,0 +1,13 @@
+.env
+data/*
+!data/README.md
+node_modules/
+dist/
+target/
+project/target/
+.bsp/
+.metals/
+.idea/
+.vscode/
+*.log
+.DS_Store
