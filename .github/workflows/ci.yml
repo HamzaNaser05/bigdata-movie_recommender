@@ -24,7 +24,18 @@ jobs:
     defaults: { run: { working-directory: frontend } }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - id: check
+        run: |
+          if [ -f index.html ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No frontend app yet, skipping build"
+          fi
+      - if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm install
-      - run: npm run build
+      - if: steps.check.outputs.ready == 'true'
+        run: npm install
+      - if: steps.check.outputs.ready == 'true'
+        run: npm run build
