@@ -1,7 +1,7 @@
 # Data Contracts — Movie Recommender
 
 **Version:** 1.0 — Proposed  
-**Database:** movie_recommender  
+**Database:** movierec  
 **Database Design:** Osaid  
 **Spark Integration:** Hamza
 
@@ -137,6 +137,23 @@ Example:
 - Convert release_date to BSON Date.
 - Image paths remain relative TMDB paths.
 - Movie metadata is referenced through movieId rather than duplicated in all result documents.
+
+**Dataset Profiling and Missing Value Handling:**
+
+- Total movie records: 87,585.
+- Invalid JSON records: 0.
+- Duplicate movie IDs: 0.
+- All expected top-level fields are present.
+- Empty genres arrays are allowed.
+- Null cast values must be normalized to empty arrays.
+- Empty overview values must be normalized to null.
+- Empty release_date values must be normalized to null.
+- Valid release_date strings must be converted to BSON Date.
+- Missing year, tmdbId, vote_average, poster_path and backdrop_path values may remain null.
+- One movie has an empty title and requires inspection before normalization.
+- Movies must not be discarded solely because optional metadata is unavailable.
+- Spark is responsible for normalizing metadata before writing it to MongoDB.
+- The configured MongoDB database name is movierec.
 
 ### 3.2 windowed_stats
 
