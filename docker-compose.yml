@@ -59,6 +59,8 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+    volumes:
+      - ./infra/mongo/init_mongo_indexes.js:/scripts/init_mongo_indexes.js:ro
     entrypoint: [ "mongosh" ]
     command:
       - "mongodb://mongo:27017/?directConnection=true"
@@ -75,7 +77,10 @@ services:
           });
         }
         for (let i = 0; i < 60; i++) {
-          if (db.hello().isWritablePrimary) quit(0);
+          if (db.hello().isWritablePrimary) {
+            load("/scripts/init_mongo_indexes.js");
+            quit(0);
+          }
           sleep(1000);
         }
         quit(1);
