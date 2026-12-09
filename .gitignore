@@ -12,3 +12,4 @@ project/target/
 *.log
 .DS_Store
 .venv/
+.claude
