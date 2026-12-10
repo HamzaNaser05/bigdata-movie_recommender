@@ -9,7 +9,7 @@ down:
 	docker compose down
 
 spark-build:
-	cd spark && sbt package
+	sbt spark/package
 
 import-movies: spark-build
 	$(SPARK_JOB) movierec.batch.MovieMetadataImport
@@ -27,5 +27,5 @@ lsh:
 	@echo "TODO: run LshJob + Benchmark"
 
 test:
-	cd spark && sbt test
+	sbt spark/test
 	cd backend && npm test
