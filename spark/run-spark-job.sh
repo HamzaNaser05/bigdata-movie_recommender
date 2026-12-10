@@ -36,10 +36,24 @@ if [[ ! -f "${JOB_JAR}" ]]; then
   exit 1
 fi
 
-exec spark-submit \
-  --master "${SPARK_MASTER:-local[*]}" \
-  --driver-memory "${SPARK_DRIVER_MEMORY:-4g}" \
-  --conf spark.sql.shuffle.partitions="${SPARK_SHUFFLE_PARTITIONS:-16}" \
-  --packages "${SPARK_PACKAGES}" \
-  --class "${MAIN_CLASS}" \
-  "${JOB_JAR}" "$@"
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    SPARK_SUBMIT="spark-submit.cmd"
+    JOB_JAR="$(cygpath -w "${JOB_JAR}")"
+    export MSYS2_ARG_CONV_EXCL='*'
+    ;;
+  *)
+    SPARK_SUBMIT="spark-submit"
+    ;;
+esac
+
+SUBMIT_ARGS=(
+  --master "${SPARK_MASTER:-local[*]}"
+  --driver-memory "${SPARK_DRIVER_MEMORY:-4g}"
+  --conf "spark.sql.shuffle.partitions=${SPARK_SHUFFLE_PARTITIONS:-16}"
+  --packages "${SPARK_PACKAGES}"
+  --class "${MAIN_CLASS}"
+  "${JOB_JAR}"
+)
+
+exec "${SPARK_SUBMIT}" "${SUBMIT_ARGS[@]}" "$@"
