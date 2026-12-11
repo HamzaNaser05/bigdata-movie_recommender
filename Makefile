@@ -1,7 +1,6 @@
 .PHONY: up down spark-build import-movies batch spark-it lsh test
 
-SPARK_JOB = cd spark && ./run-spark-job.sh
-
+SPARK_JOB = cd spark && bash run-spark-job.sh
 up:
 	docker compose up -d
 
