@@ -3,7 +3,7 @@
 Real-time + batch movie analytics and recommendations on MovieLens 32M.
 
 ## Architecture
-![architecture](docs/architecture.png)
+![architecture](docs/Architecture.png)
 
 NiFi → Kafka → Spark (streaming + batch, medallion on MinIO) → MongoDB → Express (Redis cache, WebSocket) → React.
 
