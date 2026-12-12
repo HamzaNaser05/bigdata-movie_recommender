@@ -13,3 +13,4 @@ project/target/
 .DS_Store
 .venv/
 .claude
+Makefile.local
