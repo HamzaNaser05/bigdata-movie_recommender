@@ -1,1 +1,0 @@
-// /api/trends routes
