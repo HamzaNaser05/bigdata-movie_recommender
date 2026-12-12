@@ -1,11 +1,25 @@
-.PHONY: up down spark-build import-movies batch spark-it lsh test
+.PHONY: up down app-up app-down app-logs seed spark-build import-movies batch spark-it lsh test
 
 SPARK_JOB = cd spark && bash run-spark-job.sh
 up:
 	docker compose up -d
 
 down:
-	docker compose down
+	docker compose --profile app down
+
+# Full stack: infrastructure + backend + frontend (http://localhost:8080)
+app-up:
+	docker compose --profile app up -d --build
+
+app-down:
+	docker compose --profile app stop backend frontend
+
+app-logs:
+	docker compose --profile app logs -f backend frontend
+
+# Fake streaming/LSH/benchmark data for development (seed: true)
+seed:
+	docker compose --profile app exec backend node scripts/seed-dev.js
 
 spark-build:
 	sbt spark/package

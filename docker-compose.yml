@@ -167,6 +167,40 @@ services:
 
     restart: unless-stopped
 
+  backend:
+    build: ./backend
+    image: movierec-backend
+    container_name: backend
+    profiles: [ "app" ]
+    ports:
+      - "127.0.0.1:4000:4000"
+    environment:
+      PORT: "4000"
+      MONGO_URI: "mongodb://mongo:27017/?replicaSet=rs0"
+      MONGO_DATABASE: "movierec"
+      REDIS_URL: "redis://redis:6379"
+      CORS_ORIGIN: "http://localhost:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: movierec-frontend
+    container_name: frontend
+    profiles: [ "app" ]
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   kafka-data:
   mongo-data:
