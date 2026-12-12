@@ -18,10 +18,7 @@ object TrendingAnalytics {
                          topN: Int = DefaultTopN
                        ): DataFrame = {
 
-    require(
-      topN > 0,
-      "topN must be greater than zero"
-    )
+    require(topN > 0, "topN must be greater than zero")
 
     val rankingWindow = Window
       .partitionBy("windowStart", "windowEnd")
@@ -31,11 +28,7 @@ object TrendingAnalytics {
         col("movieId").asc
       )
 
-    windowedStats
-      .withColumn(
-        "rank",
-        row_number().over(rankingWindow)
-      )
+    windowedStats.withColumn("rank", row_number().over(rankingWindow))
       .filter(col("rank") <= topN)
   }
 
@@ -51,8 +44,7 @@ object TrendingAnalytics {
     )
 
     require(
-      minAverageRating >= 0.5 &&
-        minAverageRating <= 5.0,
+      minAverageRating >= 0.5 && minAverageRating <= 5.0,
       "Minimum average rating must be between 0.5 and 5.0"
     )
 
