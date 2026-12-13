@@ -36,9 +36,9 @@ spark-it: spark-build
 	$(SPARK_JOB) movierec.integration.MongoConnectionTest
 	$(SPARK_JOB) movierec.integration.MinioReadTest
 
-lsh:
-	@echo "TODO: run LshJob + Benchmark"
-
+lsh: spark-build
+	$(SPARK_JOB) movierec.lsh.LshJob
+	$(SPARK_JOB) movierec.lsh.Benchmark
 test:
 	sbt spark/test
 	cd backend && npm test
