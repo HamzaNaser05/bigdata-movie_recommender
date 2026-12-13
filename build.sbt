@@ -14,6 +14,7 @@ lazy val spark = (project in file("spark"))
     name := "movie-recommender-spark",
     libraryDependencies ++= Seq(
       "org.apache.spark"  %% "spark-sql"             % sparkVersion % Provided,
+      "org.apache.spark"  %% "spark-sql-kafka-0-10"  % sparkVersion,
       "org.mongodb.spark" %% "mongo-spark-connector" % mongoConnectorVersion,
       "org.apache.hadoop"  % "hadoop-aws"            % hadoopAwsVersion,
       "org.mongodb"        % "mongodb-driver-sync"   % mongoDriverVersion,

@@ -14,3 +14,4 @@ project/target/
 .venv/
 .claude
 Makefile.local
+checkpoints/
