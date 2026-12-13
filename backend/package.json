@@ -1,3 +1,4 @@
+
 {
   "name": "movie-recommender-backend",
   "version": "0.1.0",
@@ -10,9 +11,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test tests/*.test.js",
-    "lint": "eslint src scripts tests",
-    "seed": "node scripts/seed-dev.js",
-    "seed:clear": "node scripts/seed-dev.js --clear"
+    "lint": "eslint src tests"
   },
   "dependencies": {
     "express": "^5.3.0",
