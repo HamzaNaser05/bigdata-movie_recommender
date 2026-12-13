@@ -7,6 +7,7 @@ const { loadTrending } = require('./streaming');
 const { sendCached } = require('./cached');
 
 const ROW_SIZE = 20;
+const TRENDING_LIMIT = 10;
 const HERO_COUNT = 5;
 const GENRE_ROWS = ['Action', 'Comedy', 'Animation', 'Sci-Fi', 'Drama', 'Thriller', 'Horror', 'Romance', 'Crime', 'Documentary'];
 
@@ -67,7 +68,7 @@ function createDiscoverRouter({ repos, cache, ttl, catalog }) {
 
   router.get('/home', async (_req, res) => {
     const body = await sendCached(res, cache, 'home', ttl.home, async () => {
-      const trending = await loadTrending(repos, ROW_SIZE);
+      const trending = await loadTrending(repos, TRENDING_LIMIT);
       return { data: buildHome(catalog.topMovies(), { trending }) };
     });
     res.json(body);
