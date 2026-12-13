@@ -2,8 +2,7 @@
 // The cache "fails open": if Redis is missing or down, requests go straight to MongoDB.
 const { createClient } = require('redis');
 
-const KEY_PREFIX = 'movierec:v1:';
-
+const KEY_PREFIX = 'movierec:v2:';
 function createNoopCache() {
   return {
     enabled: false,
