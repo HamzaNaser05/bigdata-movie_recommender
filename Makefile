@@ -56,7 +56,7 @@ streaming: spark-build
 # Delete the streaming checkpoint so the next run starts from the
 # beginning of the topic. Stop `make streaming` first.
 reset-checkpoint:
-	rm -rf spark/checkpoints/streaming-job
+	$(BASH_BIN) -c "rm -rf spark/checkpoints/streaming-job"
 
 test:
 	sbt spark/test
@@ -70,7 +70,5 @@ reset-topic:
 		--bootstrap-server kafka:9092 \
 		--delete --if-exists --topic movie-ratings
 	@echo "Waiting for Kafka to finish deleting the topic..."
-	@until ! docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh \
-		--bootstrap-server kafka:9092 --list | grep -qx movie-ratings; \
-		do sleep 1; done
+	@$(BASH_BIN) -c "export MSYS_NO_PATHCONV=1; until ! docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list | grep -qx movie-ratings; do sleep 1; done"
 	docker compose up kafka-init
