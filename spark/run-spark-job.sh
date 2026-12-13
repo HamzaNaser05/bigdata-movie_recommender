@@ -25,10 +25,11 @@ fi
 if [[ "${SPARK_RUN_TARGET:-local}" == "local" ]]; then
   export MONGO_URI="${MONGO_URI_LOCAL:-mongodb://localhost:27018/?directConnection=true}"
   export MINIO_ENDPOINT="${MINIO_ENDPOINT_LOCAL:-http://localhost:9000}"
+  export KAFKA_BOOTSTRAP_SERVERS="${KAFKA_BOOTSTRAP_SERVERS_LOCAL:-localhost:9094}"
 fi
 
 # Keep in sync with spark/build.sbt
-SPARK_PACKAGES="org.mongodb.spark:mongo-spark-connector_2.13:11.2.0,org.apache.hadoop:hadoop-aws:3.5.0"
+SPARK_PACKAGES="org.apache.spark:spark-sql-kafka-0-10_2.13:4.2.0,org.mongodb.spark:mongo-spark-connector_2.13:11.2.0,org.apache.hadoop:hadoop-aws:3.5.0"
 JOB_JAR="${SCRIPT_DIR}/target/scala-2.13/movie-recommender-spark_2.13-0.1.0-SNAPSHOT.jar"
 
 if [[ ! -f "${JOB_JAR}" ]]; then

@@ -1,4 +1,4 @@
-.PHONY: up down app-up app-down app-logs spark-build import-movies batch spark-it lsh test reset-topic
+.PHONY: up down app-up app-down app-logs spark-build import-movies batch spark-it lsh streaming reset-checkpoint test reset-topic
 
 # Optional per-developer overrides (not committed)
 -include Makefile.local
@@ -47,6 +47,16 @@ spark-it: spark-build
 lsh: spark-build
 	$(SPARK_JOB) movierec.lsh.LshJob
 	$(SPARK_JOB) movierec.lsh.Benchmark
+
+# Kafka -> windowed stats -> Mongo. Runs until Ctrl+C.
+# Needs `make up` first; feed ratings with the NiFi replay flow.
+streaming: spark-build
+	$(SPARK_JOB) movierec.streaming.StreamingJob
+
+# Delete the streaming checkpoint so the next run starts from the
+# beginning of the topic. Stop `make streaming` first.
+reset-checkpoint:
+	rm -rf spark/checkpoints/streaming-job
 
 test:
 	sbt spark/test
