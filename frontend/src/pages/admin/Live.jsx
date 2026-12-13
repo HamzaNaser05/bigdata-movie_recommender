@@ -4,7 +4,7 @@ import { BarChartCard, SERIES } from '../../components/charts';
 import { ErrorBox, formatNumber } from '../../components/common';
 
 export default function Live() {
-  const trending = useTrending(20);
+  const trending = useTrending(10);
   const alerts = useAlerts(30);
   const items = trending.data?.data ?? [];
 
@@ -22,7 +22,7 @@ export default function Live() {
 
       <section className="card">
         <div className="card-head">
-          <h2>Top 20 in the latest window</h2>
+          <h2>Top 10 in the latest window</h2>
           <span style={{ marginLeft: 'auto' }}><WindowLabel meta={trending.data?.meta} /></span>
         </div>
         <TrendingList items={items} />
