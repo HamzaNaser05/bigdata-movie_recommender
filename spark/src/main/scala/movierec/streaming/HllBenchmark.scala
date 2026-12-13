@@ -16,9 +16,6 @@ object HllBenchmark {
   private val Repetitions = 3
   private val RsdValues = Seq(0.05, 0.01)
 
-  private val RatingSchema =
-    "userId INT, movieId INT, rating DOUBLE, timestamp LONG"
-
   final case class Parameters(
                                source: String,
                                topic: String,
@@ -63,20 +60,14 @@ object HllBenchmark {
 
       try {
         val datasetSize = ratings.count()
+
         require(datasetSize > 0L, "No valid ratings found in Kafka")
 
-        val invalid = ratings.filter(
-          col("userId").isNull || col("userId") <= 0 ||
-            col("movieId").isNull || col("movieId") <= 0 ||
-            col("rating").isNull ||
-            !col("rating").between(0.5, 5.0) ||
-            col("timestamp").isNull || col("timestamp") <= 0
-        ).count()
-
-        require(invalid == 0L, s"Invalid Kafka ratings: $invalid")
-
         println(s"Kafka topic: $Topic")
-        println(s"Dataset size: $datasetSize")
+        println(s"Starting offsets: $start")
+        println(s"Ending offsets: $end")
+        println(s"Valid dataset size: $datasetSize")
+        println("Using shared RatingsParser")
 
         val (exact, exactTime) =
           measure(ratings, HyperLogLogAnalytics.exactDistinctUsers)
@@ -111,6 +102,7 @@ object HllBenchmark {
             ratings,
             HyperLogLogAnalytics.approximateDistinctUsers(rsd)
           )
+
           result("HyperLogLog++", Some(rsd), estimate, time)
         }
 
@@ -127,10 +119,13 @@ object HllBenchmark {
             col("metrics.estimatedCount").as("estimate"),
             col("metrics.relativeErrorPercent").as("errorPercent"),
             col("metrics.averageTimeMs").as("timeMs")
-          ).show(false)
+          )
+          .show(false)
 
         MongoIO.upsertByBusinessKey(
-          results.toDF(), "benchmark_results", Seq("runId")
+          results.toDF(),
+          "benchmark_results",
+          Seq("runId")
         )
 
         println(s"Documents saved: ${results.size}")
@@ -139,6 +134,7 @@ object HllBenchmark {
       } finally {
         ratings.unpersist()
       }
+
     } finally {
       spark.stop()
     }
@@ -150,7 +146,8 @@ object HllBenchmark {
                          start: String,
                          end: String
                        ): DataFrame = {
-    spark.read
+
+    val rawKafka = spark.read
       .format("kafka")
       .option("kafka.bootstrap.servers", brokers)
       .option("subscribe", Topic)
@@ -158,26 +155,24 @@ object HllBenchmark {
       .option("endingOffsets", end)
       .option("failOnDataLoss", "true")
       .load()
-      .select(
-        from_json(
-          col("value").cast("string"),
-          RatingSchema,
-          Map("mode" -> "FAILFAST")
-        ).as("ratingEvent")
-      )
-      .select("ratingEvent.*")
+
+    val parsedRatings = RatingsParser.parseRatings(rawKafka)
+
+    RatingsParser.cleanRatings(parsedRatings)
   }
 
   private def measure(
                        data: DataFrame,
                        aggregation: Column
                      ): (Long, Double) = {
+
     data.agg(aggregation).first()
 
     val runs = (1 to Repetitions).map { _ =>
       val start = System.nanoTime()
       val count = data.agg(aggregation).first().getLong(0)
       val time = (System.nanoTime() - start) / 1000000.0
+
       (count, time)
     }
 
