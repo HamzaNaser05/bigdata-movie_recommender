@@ -1,11 +1,46 @@
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import {
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+
 import { api } from '../api/rest';
+import { subscribeLiveUpdates } from '../api/ws';
+
+function useLiveRefresh(queryName) {
+  const queryClient = useQueryClient();
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    return subscribeLiveUpdates((message) => {
+      if (message.type === 'connected') {
+        setConnected(true);
+
+        queryClient.invalidateQueries({
+          queryKey: [queryName],
+        });
+      }
+
+      if (message.type === 'disconnected') {
+        setConnected(false);
+      }
+
+      if (message.type === 'live-update') {
+        queryClient.invalidateQueries({
+          queryKey: [queryName],
+        });
+      }
+    });
+  }, [queryClient, queryName]);
+
+  return connected;
+}
 
 export function useHealth() {
   return useQuery({
     queryKey: ['health'],
     queryFn: ({ signal }) => api.health({ signal }),
-    refetchInterval: 10_000,
+    refetchInterval: 10000,
     retry: false,
   });
 }
@@ -13,37 +48,50 @@ export function useHealth() {
 export function useGenres(sort = 'ratingCount') {
   return useQuery({
     queryKey: ['genres', sort],
-    queryFn: ({ signal }) => api.genres(sort, { signal }).then((b) => b.data),
+    queryFn: ({ signal }) =>
+        api.genres(sort, { signal }).then((b) => b.data),
   });
 }
 
 export function useYears(range = {}) {
   return useQuery({
     queryKey: ['years', range],
-    queryFn: ({ signal }) => api.years(range, { signal }).then((b) => b.data),
+    queryFn: ({ signal }) =>
+        api.years(range, { signal }).then((b) => b.data),
   });
 }
 
-// Polls every 5 s until the WebSocket push (Phase 4) replaces it.
 export function useTrending(limit = 10) {
+  const connected = useLiveRefresh('trending');
+
   return useQuery({
     queryKey: ['trending', limit],
     queryFn: ({ signal }) => api.trending(limit, { signal }),
-    refetchInterval: 5000,
+
+    // Safety refresh when connected; polling fallback otherwise.
+    refetchInterval: connected ? 30000 : 5000,
   });
 }
 
 export function useAlerts(limit = 20) {
+  const connected = useLiveRefresh('alerts');
+
   return useQuery({
     queryKey: ['alerts', limit],
-    queryFn: ({ signal }) => api.alerts(limit, { signal }).then((b) => b.data),
-    refetchInterval: 5000,
+    queryFn: ({ signal }) =>
+        api.alerts(limit, { signal }).then((b) => b.data),
+
+    refetchInterval: connected ? 30000 : 5000,
   });
 }
 
 export function useBenchmarks(params = {}) {
   return useQuery({
     queryKey: ['benchmarks', params],
-    queryFn: ({ signal }) => api.benchmarks({ limit: 500, ...params }, { signal }).then((b) => b.data),
+    queryFn: ({ signal }) =>
+        api.benchmarks(
+            { limit: 500, ...params },
+            { signal }
+        ).then((b) => b.data),
   });
 }

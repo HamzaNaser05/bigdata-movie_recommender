@@ -30,6 +30,18 @@ function createCache(client, { logger = console } = {}) {
     enabled: true,
 
     async getOrSet(key, ttlSeconds, loader) {
+      // Live requests must read the latest MongoDB results
+      // when triggered by a WebSocket notification.
+      if (
+          key.startsWith('trending:') ||
+          key.startsWith('alerts:')
+      ) {
+        return {
+          value: await loader(),
+          status: 'BYPASS',
+        };
+      }
+
       const fullKey = KEY_PREFIX + key;
 
       try {
