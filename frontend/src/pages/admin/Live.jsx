@@ -13,8 +13,9 @@ export default function Live() {
       <header className="page-header">
         <h1>Live trending</h1>
         <p className="muted">
-          From the Spark streaming job: 15-minute windows sliding every 5 minutes. Refreshes every 5 seconds
-          (WebSocket push comes in Phase 4).
+            From the Spark streaming job: 15-minute windows sliding
+            every 5 minutes. Live updates via WebSocket with automatic
+            polling fallback.
         </p>
       </header>
       <ErrorBox error={trending.error || alerts.error} />
