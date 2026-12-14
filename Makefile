@@ -1,4 +1,4 @@
-.PHONY: up down app-up app-down app-logs spark-build import-movies batch spark-it lsh streaming reset-checkpoint test reset-topic
+.PHONY: up down app-up app-down app-logs spark-build import-movies batch spark-it lsh streaming reset-checkpoint test reset-topic hll
 
 # Optional per-developer overrides (not committed)
 -include Makefile.local
@@ -52,6 +52,9 @@ lsh: spark-build
 # Needs `make up` first; feed ratings with the NiFi replay flow.
 streaming: spark-build
 	$(SPARK_JOB) movierec.streaming.StreamingJob
+
+hll: spark-build
+	$(SPARK_JOB) movierec.streaming.HllBenchmark localhost:9094
 
 # Delete the streaming checkpoint so the next run starts from the
 # beginning of the topic. Stop `make streaming` first.
