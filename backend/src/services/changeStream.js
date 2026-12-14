@@ -12,10 +12,15 @@ function startLiveUpdates(server, db) {
     let broadcastTimer;
 
     function broadcast(message) {
+        if (stopped) return;
+
         const payload = JSON.stringify(message);
 
         for (const client of wss.clients) {
-            if (client.readyState === WebSocket.OPEN) {
+            if (
+                client.readyState === WebSocket.OPEN &&
+                client.bufferedAmount < 1024 * 1024
+            ) {
                 client.send(payload);
             }
         }
@@ -23,6 +28,12 @@ function startLiveUpdates(server, db) {
 
     wss.on('connection', (socket) => {
         socket.on('error', () => {});
+
+        socket.isAlive = true;
+
+        socket.on('pong', () => {
+            socket.isAlive = true;
+        });
 
         socket.send(JSON.stringify({
             type: 'connected',
@@ -34,7 +45,6 @@ function startLiveUpdates(server, db) {
     function scheduleUpdate() {
         if (broadcastTimer || stopped) return;
 
-        // Combine multiple MongoDB writes into one notification.
         broadcastTimer = setTimeout(() => {
             broadcastTimer = undefined;
 
@@ -65,6 +75,7 @@ function startLiveUpdates(server, db) {
 
         function restart(err) {
             if (stopped || restarting) return;
+
             restarting = true;
 
             console.error(
@@ -98,14 +109,9 @@ function startLiveUpdates(server, db) {
         }
     }, 30000);
 
-    wss.on('connection', (socket) => {
-        socket.isAlive = true;
-        socket.on('pong', () => {
-            socket.isAlive = true;
-        });
-    });
-
     return {
+        broadcast,
+
         async close() {
             stopped = true;
 

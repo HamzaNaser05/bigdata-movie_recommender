@@ -180,6 +180,8 @@ services:
       MONGO_DATABASE: "movierec"
       REDIS_URL: "redis://redis:6379"
       CORS_ORIGIN: "http://localhost:8080"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      KAFKA_TOPIC: "movie-ratings"
     depends_on:
       mongo:
         condition: service_healthy

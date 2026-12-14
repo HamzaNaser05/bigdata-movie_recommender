@@ -1,6 +1,5 @@
 // REST client for the backend (see docs/api-contract.md).
-// Every call is also recorded in the request log, so the UI can show
-// status, X-Cache and timing while testing the backend.
+// Every call is also recorded in the request log.
 
 const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 const LOG_SIZE = 30;
@@ -13,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-// --- request log (a tiny external store for useSyncExternalStore) ---
+// --- request log ---
 let log = [];
 const listeners = new Set();
 let nextId = 1;
@@ -62,10 +61,11 @@ export async function apiGet(path, params, { signal } = {}) {
   const ms = Math.round(performance.now() - started);
   const cache = res.headers.get('X-Cache');
   let body = null;
+
   try {
     body = await res.json();
   } catch {
-    // non-JSON answer (e.g. proxy error page)
+    // Non-JSON answer.
   }
 
   record({ url, status: res.status, cache, ms, error: res.ok ? null : body?.error?.code ?? 'ERROR' });
@@ -79,7 +79,6 @@ export async function apiGet(path, params, { signal } = {}) {
 // --- endpoints ---
 export const api = {
   health: (opts) => apiGet('/health', undefined, opts).catch((err) => {
-    // /health answers 503 with a body when Mongo is down; surface that as data.
     if (err.status === 503) return { status: 'down', mongo: 'down', redis: 'unknown' };
     throw err;
   }),
@@ -94,4 +93,5 @@ export const api = {
   cast: (q, opts) => apiGet('/cast', { q, limit: 8 }, opts),
   trending: (limit, opts) => apiGet('/trending', { limit }, opts),
   alerts: (limit, opts) => apiGet('/alerts', { limit }, opts),
+  kafkaEvents: (opts) => apiGet('/kafka/events', undefined, opts),
 };
